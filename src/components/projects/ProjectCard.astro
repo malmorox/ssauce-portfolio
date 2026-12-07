@@ -4,30 +4,39 @@ import { CATEGORY_LABELS, coverTransitionName, type Project } from '@utils/proje
 
 interface Props {
   project: Project;
+  /** Número que aparece junto al título (01, 02…) */
+  index?: number;
   headingLevel?: 'h2' | 'h3';
   class?: string;
 }
 
-const { project, headingLevel: Heading = 'h3', class: className } = Astro.props;
+const { project, index, headingLevel: Heading = 'h3', class: className } = Astro.props;
 const href = `/projects/${project.slug}`;
 ---
 
 <article class:list={['project-card', className]}>
   <div class="project-card__media">
     <ProjectCover project={project} transitionName={coverTransitionName(project.slug)} />
-    <span class="project-card__cta sticker" aria-hidden="true">Ver caso →</span>
   </div>
 
   <div class="project-card__body">
+    {
+      index !== undefined && (
+        <span class="project-card__index" aria-hidden="true">
+          {String(index).padStart(2, '0')}
+        </span>
+      )
+    }
+    <div class="project-card__text">
+      <Heading class="project-card__title">
+        <a href={href}>{project.title}</a>
+      </Heading>
+      <p class="project-card__client">{project.client}</p>
+    </div>
     <p class="project-card__meta">
       <span>{CATEGORY_LABELS[project.category]}</span>
-      <span aria-hidden="true">·</span>
       <span>{project.year}</span>
     </p>
-    <Heading class="project-card__title">
-      <a href={href}>{project.title}</a>
-    </Heading>
-    <p class="project-card__client">{project.client}</p>
   </div>
 </article>
 
@@ -35,89 +44,104 @@ const href = `/projects/${project.slug}`;
   .project-card {
     position: relative;
     display: grid;
-    gap: 1.1rem;
+    gap: 1rem;
     align-content: start;
   }
 
   .project-card__media {
-    position: relative;
-    border-radius: 1.25rem;
-    outline: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    /* identidades para las transiciones */
+    rotate: 0deg;
+    scale: 1;
     transition:
-      rotate 0.5s var(--ease-out-back),
-      box-shadow 0.3s;
+      rotate 0.5s var(--ease-out-expo),
+      scale 0.2s var(--ease-out-expo);
   }
 
-  .project-card__cta {
-    position: absolute;
-    inset-block-end: 1rem;
-    inset-inline-end: 1rem;
-    --tilt: -8deg;
-    opacity: 0;
-    scale: 0.6;
-    transition:
-      opacity 0.25s,
-      scale 0.4s var(--ease-out-back);
+  /* Al pulsar, la tarjeta se hunde un poco */
+  .project-card:active .project-card__media {
+    scale: 0.98;
   }
 
-  .project-card__meta {
-    display: flex;
-    gap: 0.5rem;
+  .project-card__body {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding-block-start: 0.85rem;
+    border-block-start: 1px solid var(--line-strong);
+  }
+
+  .project-card__index {
     font-size: var(--text-caption);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
     color: var(--ink-soft);
   }
 
   .project-card__title {
-    margin-block-start: 0.35rem;
     font-size: var(--text-title);
-    letter-spacing: -0.03em;
+    font-weight: 800;
+    letter-spacing: -0.035em;
 
     a {
       text-decoration: none;
+      background-image: linear-gradient(currentColor, currentColor);
+      background-repeat: no-repeat;
+      background-position: 100% 100%;
+      background-size: 0% 2px;
+      transition: background-size 0.45s var(--ease-out-expo);
 
       /* Enlace estirado: toda la tarjeta es clicable, el nombre accesible es solo el título */
       &::after {
         content: '';
         position: absolute;
         inset: 0;
-        border-radius: 1.25rem;
       }
 
       &:focus-visible {
         outline: none;
       }
       &:focus-visible::after {
-        outline: 3px solid var(--ink);
+        outline: 3px solid var(--accent-text);
         outline-offset: 6px;
+        border-radius: var(--radius-sm);
       }
     }
   }
 
   .project-card__client {
-    margin-block-start: 0.25rem;
+    margin-block-start: 0.35rem;
     color: var(--ink-soft);
+  }
+
+  .project-card__meta {
+    display: grid;
+    justify-items: end;
+    font-size: var(--text-caption);
+    font-weight: 500;
+    color: var(--ink-soft);
+    text-align: end;
   }
 
   .project-card:hover,
   .project-card:focus-within {
-    .project-card__media {
-      box-shadow: 8px 8px 0 var(--ink);
-      @media (prefers-reduced-motion: no-preference) {
-        rotate: -1.2deg;
-      }
-    }
-
-    .project-card__cta {
-      opacity: 1;
-      scale: 1;
+    .project-card__title a {
+      background-position: 0 100%;
+      background-size: 100% 2px;
     }
 
     :global(.cover__art) {
       @media (prefers-reduced-motion: no-preference) {
         scale: 1.04;
+      }
+    }
+
+    /* Se tuerce un poco, como una lámina que levantas */
+    .project-card__media {
+      @media (prefers-reduced-motion: no-preference) {
+        rotate: -1.5deg;
       }
     }
   }

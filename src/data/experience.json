@@ -1,34 +1,25 @@
 [
   {
-    "role": "Creativa publicitaria",
-    "company": "Agencia Norte",
-    "location": "Madrid",
-    "start": "2024",
+    "role": "Social Media Manager",
+    "company": "Integral Media",
+    "start": "2026",
+    "startLabel": "Ene 2026",
     "end": null,
-    "description": "Conceptualización y copy de campañas 360 para marcas de gran consumo, desde el brief hasta la pieza final."
+    "highlights": [
+      "Gestión de redes sociales e informes de resultados",
+      "Copies y creatividades, también audiovisuales",
+      "Curación de contenidos",
+      "Producción de sesiones de foto y vídeo",
+      "Desarrollo y mantenimiento de webs",
+      "Coordinación y dinamización de eventos"
+    ]
   },
   {
-    "role": "Copywriter",
-    "company": "Estudio Brisa",
-    "location": "Valencia",
+    "role": "Diseñadora y redactora publicitaria",
+    "company": "El Estudio · agencia inhouse de la UCM",
     "start": "2022",
+    "startLabel": "2022",
     "end": "2024",
-    "description": "Naming, tono de voz y contenido social para marcas emergentes. Primeros premios, primeras noches sin dormir."
-  },
-  {
-    "role": "Becaria de cuentas y social media",
-    "company": "Agencia Mar",
-    "location": "Sevilla",
-    "start": "2021",
-    "end": "2022",
-    "description": "Gestión de comunidades, calendarios editoriales y apoyo a cuentas. Aquí aprendí a leer un brief entre líneas."
-  },
-  {
-    "role": "Grado en Publicidad y Relaciones Públicas",
-    "company": "Universidad",
-    "location": "España",
-    "start": "2017",
-    "end": "2021",
-    "description": "Formación en estrategia, creatividad, investigación de mercados y comunicación audiovisual."
+    "highlights": ["Ideación y desarrollo de campañas", "Branding", "Planificación de medios"]
   }
 ]

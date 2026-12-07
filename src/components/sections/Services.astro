@@ -1,159 +1,165 @@
 ---
-import SectionLabel from '@components/ui/SectionLabel.astro';
 import profile from '@data/profile.json';
 
-// Cada tarjeta se "entinta" con un color distinto al pasar por encima
-const TINTS = ['accent', 'pop', 'cool', 'ink'] as const;
+// Cada servicio, una pegatina de un color y un poco torcida
+const LOOKS = [
+  { bg: 'bubblegum-pink', ink: 'ink-black', tilt: -2 },
+  { bg: 'sunflower-gold', ink: 'ink-black', tilt: 1.5 },
+  { bg: 'bright-indigo', ink: 'bone', tilt: -1 },
+  { bg: 'ink-black', ink: 'bone', tilt: 2 },
+];
 ---
 
 <section class="section services" id="servicios" aria-labelledby="services-title">
   <div class="wrap">
-    <SectionLabel number="03" label="La propuesta" />
-
-    <div class="services__head">
-      <h2 id="services-title" class="services__title">
-        Qué hago <span class="serif-accent">(y por qué funciona)</span>
-      </h2>
-      <p class="services__intro">
-        Del insight a la pieza final. Puedo encargarme de todo el proceso o sumarme a tu equipo
-        justo donde haga falta.
+    <header class="section-head">
+      <div class="section-head__main">
+        <p class="section-head__sticker">hilando fino</p>
+        <h2 id="services-title" class="section-head__title">qué hago</h2>
+      </div>
+      <p class="section-head__aside">
+        Del insight a la pieza final. Puedo llevar un proyecto completo o sumarme a tu equipo justo
+        donde haga falta.
       </p>
-    </div>
+    </header>
 
-    <ol class="services__grid">
+    <!-- El hilo cian cose las tarjetas por sus dos agujeros (threads.ts) -->
+    <ol class="services__grid" data-thread-stitch="dark-cyan">
       {
-        profile.services.map((service, i) => (
-          <li class="service reveal" data-tint={TINTS[i % TINTS.length]}>
-            <span class="service__num" aria-hidden="true">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <h3 class="service__title">{service.title}</h3>
-            <p class="service__desc">{service.description}</p>
-            <ul class="service__items">
-              {service.items.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </li>
-        ))
+        profile.services.map((service, i) => {
+          const look = LOOKS[i % LOOKS.length];
+          return (
+            <li
+              class="service"
+              style={`--card-bg: var(--color-${look.bg}); --card-ink: var(--color-${look.ink}); --tilt: ${look.tilt}deg`}
+            >
+              <div class="service__tab" aria-hidden="true">
+                <span class="service__hole" data-stitch-hole />
+                <span class="service__hole" data-stitch-hole />
+              </div>
+              <h3 class="service__title">
+                <span class="service__num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {service.title}
+              </h3>
+              <p class="service__desc">{service.description}</p>
+              <ul class="slash-list service__items" aria-label="Incluye">
+                {service.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </li>
+          );
+        })
       }
     </ol>
   </div>
 </section>
 
 <style>
-  .services__head {
-    display: grid;
-    gap: 1.5rem;
-    margin-block: clamp(2rem, 1.5rem + 2vw, 3.5rem);
-
-    @media (min-width: 56rem) {
-      grid-template-columns: 1.4fr 1fr;
-      align-items: end;
-    }
-  }
-
-  .services__title {
-    font-size: var(--text-mega);
-    letter-spacing: -0.04em;
-    line-height: 0.95;
-
-    .serif-accent {
-      display: block;
-      font-size: 0.6em;
-      color: var(--accent-text);
-    }
-  }
-
-  .services__intro {
-    max-inline-size: 40ch;
-    font-size: var(--text-lead);
-    color: var(--ink-soft);
-  }
-
   .services__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: 1rem;
+    gap: clamp(2rem, 1rem + 3vw, 3.5rem) clamp(1.5rem, 0.5rem + 2.5vw, 3rem);
+    /* Hueco entre filas para que el hilo vuelva por debajo */
+    padding-block-start: 1rem;
+
+    @media (min-width: 40rem) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: 72rem) {
+      grid-template-columns: repeat(4, 1fr);
+    }
   }
 
+  /* ---------- Pegatina ---------- */
   .service {
-    --tint-bg: var(--accent);
-    --tint-fg: var(--on-accent);
-    position: relative;
+    --pad: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
+    --hole: max(1.25rem, calc(var(--stroke-stem, 1rem) + 0.6rem));
+    --ink: var(--card-ink);
+    --ink-soft: var(--card-ink);
     display: grid;
+    grid-template-rows: auto auto 1fr auto;
     align-content: start;
-    gap: 1rem;
-    padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
-    border: 2px solid var(--ink);
-    border-radius: 1.5rem;
-    background: var(--paper);
-    transition:
-      background-color 0.35s,
-      color 0.35s,
-      translate 0.35s var(--ease-out-back),
-      box-shadow 0.35s;
+    gap: 0.9rem;
+    padding: 0 var(--pad) var(--pad);
+    border-radius: var(--radius-md);
+    background: var(--card-bg);
+    color: var(--card-ink);
+    box-shadow: 0.35rem 0.35rem 0 var(--color-ink-black);
+    rotate: var(--tilt);
+    transition: box-shadow 0.25s var(--ease-out-expo);
 
-    &[data-tint='pop'] {
-      --tint-bg: var(--pop);
-      --tint-fg: var(--on-pop);
-    }
-    &[data-tint='cool'] {
-      --tint-bg: var(--cool);
-      --tint-fg: var(--on-cool);
-    }
-    &[data-tint='ink'] {
-      --tint-bg: var(--ink);
-      --tint-fg: var(--paper);
+    /* La tarjeta de tinta lleva sombra de color para que se despegue */
+    &:nth-child(4n) {
+      box-shadow: 0.35rem 0.35rem 0 var(--color-dark-cyan);
     }
 
+    /* Sin moverla (el hilo pasa por sus agujeros): la sombra crece */
     &:hover {
-      background: var(--tint-bg);
-      color: var(--tint-fg);
-      box-shadow: 6px 6px 0 var(--ink);
-
-      @media (prefers-reduced-motion: no-preference) {
-        translate: -3px -3px;
-      }
-
-      .service__desc {
-        color: inherit;
-      }
-      .service__items li {
-        border-color: currentColor;
-      }
+      box-shadow: 0.7rem 0.7rem 0 var(--color-ink-black);
+    }
+    &:nth-child(4n):hover {
+      box-shadow: 0.7rem 0.7rem 0 var(--color-dark-cyan);
     }
   }
 
-  .service__num {
-    font-size: var(--text-display);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
+  /* Pestaña con dos agujeros troquelados y el número en medio */
+  .service__tab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-inline: calc(var(--pad) * -0.35);
+    padding-block: calc(var(--pad) * 0.8) 0.5rem;
+  }
+
+  .service__hole {
+    flex-shrink: 0;
+    inline-size: var(--hole);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    /* Se ve el papel de la página a través */
+    background: var(--color-bone);
+    box-shadow: inset 0.15rem 0.2rem 0 rgb(7 16 19 / 0.28);
   }
 
   .service__title {
+    display: grid;
+    justify-items: start;
+    gap: 0.6rem;
     font-size: var(--text-title);
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  /* Número en chapa, con los colores invertidos de la tarjeta */
+  .service__num {
+    padding: 0.3em 0.6em 0.35em;
+    border-radius: 999px;
+    background: var(--card-ink);
+    color: var(--card-bg);
+    font-size: var(--text-caption);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
   }
 
   .service__desc {
-    color: var(--ink-soft);
-    transition: color 0.35s;
+    line-height: 1.45;
   }
 
   .service__items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-block-start: 0.5rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 1.5px solid currentColor;
+    font-size: var(--text-caption);
+    font-weight: 700;
 
-    li {
-      padding: 0.25em 0.7em;
-      border: 1px solid var(--line-strong);
-      border-radius: 999px;
-      font-size: var(--text-caption);
-      font-weight: 500;
+    > li:not(:last-child)::after {
+      color: inherit;
+      opacity: 0.6;
     }
   }
 </style>

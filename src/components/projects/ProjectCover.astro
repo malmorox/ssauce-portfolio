@@ -29,26 +29,30 @@ const {
 } = Astro.props;
 
 const PAIRS: Record<PaletteColor, { bg: string; fg: string; shape: string }> = {
-  'wild-strawberry': {
-    bg: 'var(--color-wild-strawberry)',
-    fg: 'var(--color-night)',
-    shape: 'var(--color-light-green)',
+  'bubblegum-pink': {
+    bg: 'var(--color-bubblegum-pink)',
+    fg: 'var(--color-ink-black)',
+    shape: 'var(--color-bright-indigo)',
   },
-  'light-green': {
-    bg: 'var(--color-light-green)',
-    fg: 'var(--color-deep-space-blue)',
-    shape: 'var(--color-wild-strawberry)',
+  'dark-cyan': {
+    bg: 'var(--color-dark-cyan)',
+    fg: 'var(--color-ink-black)',
+    shape: 'var(--color-sunflower-gold)',
   },
-  cerulean: { bg: 'var(--color-cerulean)', fg: '#fff', shape: 'var(--color-light-green)' },
-  'deep-space-blue': {
-    bg: 'var(--color-deep-space-blue)',
-    fg: 'var(--color-light-green)',
-    shape: 'var(--color-wild-strawberry)',
+  'bright-indigo': {
+    bg: 'var(--color-bright-indigo)',
+    fg: 'var(--color-bone)',
+    shape: 'var(--color-bubblegum-pink)',
   },
-  'lavender-blush': {
-    bg: 'var(--color-lavender-blush)',
-    fg: 'var(--color-deep-space-blue)',
-    shape: 'var(--color-cerulean)',
+  'sunflower-gold': {
+    bg: 'var(--color-sunflower-gold)',
+    fg: 'var(--color-ink-black)',
+    shape: 'var(--color-dark-cyan)',
+  },
+  'ink-black': {
+    bg: 'var(--color-ink-black)',
+    fg: 'var(--color-bone)',
+    shape: 'var(--color-sunflower-gold)',
   },
 };
 
@@ -93,7 +97,7 @@ const initial = label.trim().charAt(0);
         {variant === 2 && (
           <>
             <span class="cover__stripes" />
-            <span class="cover__initial serif-accent">{initial}</span>
+            <span class="cover__initial">{initial}</span>
             <p class="cover__caption">{label}</p>
           </>
         )}
@@ -114,7 +118,7 @@ const initial = label.trim().charAt(0);
     position: relative;
     container-type: inline-size;
     overflow: hidden;
-    border-radius: 1.25rem;
+    border-radius: var(--radius-sm);
     background: var(--cover-bg);
     color: var(--cover-fg);
     isolation: isolate;
@@ -136,7 +140,7 @@ const initial = label.trim().charAt(0);
   }
   .cover--hero {
     aspect-ratio: 16 / 9;
-    border-radius: 1.75rem;
+    border-radius: var(--radius-md);
   }
   .cover--tile {
     aspect-ratio: 4 / 5;
@@ -189,9 +193,9 @@ const initial = label.trim().charAt(0);
     display: flex;
     flex-direction: column;
     font-size: 19cqi;
-    font-weight: 800;
+    font-weight: 900;
     line-height: 0.82;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.06em;
     text-transform: uppercase;
 
     span:nth-child(even) {
@@ -199,7 +203,7 @@ const initial = label.trim().charAt(0);
     }
   }
 
-  /* ---------- Variante 2: inicial en serif + bandas ---------- */
+  /* ---------- Variante 2: inicial gigante + bandas ---------- */
   .cover__stripes {
     position: absolute;
     inset-inline: 0;
@@ -219,6 +223,8 @@ const initial = label.trim().charAt(0);
     inset-block-start: 6cqi;
     inset-inline-end: 6cqi;
     font-size: 70cqi;
+    font-weight: 900;
+    letter-spacing: -0.06em;
     line-height: 0.75;
   }
 
@@ -260,9 +266,9 @@ const initial = label.trim().charAt(0);
     inset-block-end: 5cqi;
     max-inline-size: 75%;
     font-size: 10cqi;
-    font-weight: 800;
+    font-weight: 900;
     line-height: 0.9;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.05em;
     text-transform: uppercase;
     text-wrap: balance;
   }

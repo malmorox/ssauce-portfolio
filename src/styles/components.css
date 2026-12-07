@@ -5,15 +5,16 @@
   /* ---------- Layout ---------- */
   .wrap {
     inline-size: 100%;
-    max-inline-size: 90rem;
+    max-inline-size: 110rem;
     margin-inline: auto;
-    padding-inline: max(1rem, 4vw);
+    padding-inline: var(--gutter);
   }
 
   .section {
-    padding-block: clamp(4rem, 3rem + 6vw, 9rem);
+    padding-block: clamp(4rem, 2.5rem + 5vw, 8rem);
   }
 
+  /* Superficie oscura que tapa los hilos (pie de página) */
   .surface-inverse {
     --paper: var(--inverse-paper);
     --ink: var(--inverse-ink);
@@ -22,50 +23,157 @@
     color: var(--ink);
   }
 
-  /* ---------- Etiqueta de sección: "(02) El insight" ---------- */
-  .section-label {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: var(--text-caption);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
+  /* Banda oscura que deja pasar los hilos por encima del fondo.
+     El fondo es un ::before con z-index -2 en el contexto raíz, por eso la
+     banda NO puede crear su propio stacking context (ni z-index, ni opacity,
+     ni transform, ni animaciones en el propio elemento). */
+  .band-inverse {
+    --paper: var(--inverse-paper);
+    --ink: var(--inverse-ink);
+    --accent-text: var(--inverse-accent-text);
+    position: relative;
+    color: var(--ink);
 
-    &::after {
+    &::before {
       content: '';
-      flex: 1;
-      block-size: 1px;
-      background: var(--line);
-    }
-
-    .section-label__num {
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background-color: var(--paper);
     }
   }
 
-  /* ---------- Acento editorial: serif en cursiva ---------- */
-  .serif-accent {
-    font-family: var(--font-serif);
+  /* ---------- Cabecera de sección: (02) · pegatina + título · descripción ---------- */
+  .section-head {
+    display: grid;
+    gap: 1rem 2rem;
+    padding-block-start: 1.25rem;
+    margin-block-end: clamp(2.5rem, 2rem + 3vw, 5rem);
+    border-block-start: 1px solid var(--line-strong);
+
+    @media (min-width: 52rem) {
+      grid-template-columns: minmax(6rem, 1fr) 3fr minmax(16rem, 2fr);
+      align-items: start;
+    }
+  }
+
+  /* Número en chapa redonda */
+  .section-head__index {
+    display: inline-grid;
+    place-items: center;
+    justify-self: start;
+    min-inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding-inline: 0.7em;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    font-size: var(--text-caption);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-head__main {
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+
+    /* Sin número delante, el título sigue en su columna */
+    @media (min-width: 52rem) {
+      grid-column: 2;
+    }
+  }
+
+  /* Título en minúsculas con punto de color */
+  .section-head__title {
+    font-size: var(--text-mega);
+    font-weight: 900;
+    letter-spacing: -0.055em;
+    line-height: 0.88;
+
+    &::after {
+      content: '.';
+      color: var(--head-accent, var(--accent));
+    }
+  }
+
+  /* Pegatina con una frase hecha (de hilos, claro) */
+  .section-head__sticker {
+    padding: 0.3em 0.75em 0.35em;
+    border-radius: 0.4rem;
+    background: var(--sticker-bg, var(--color-sunflower-gold));
+    color: var(--color-ink-black);
+    box-shadow: 0.2rem 0.2rem 0 var(--ink);
+    font-size: var(--text-caption);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    rotate: -4deg;
+  }
+
+  .section-head__aside {
+    max-inline-size: 36ch;
+    color: var(--ink-soft);
+
+    @media (min-width: 52rem) {
+      justify-self: end;
+    }
+  }
+
+  /* ---------- Texto pequeño de apoyo ---------- */
+  .kicker {
+    font-size: var(--text-caption);
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  /* Lista separada por barras: Publicista / Creativa / Estratega */
+  .slash-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0;
+
+    > li:not(:last-child)::after {
+      content: '/';
+      margin-inline: 0.75em;
+      color: var(--ink-soft);
+    }
+  }
+
+  /* ---------- Pastillas (años, habilidades) ---------- */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2em 0.95em 0.25em;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
     font-style: italic;
     font-weight: 400;
-    letter-spacing: 0;
-    text-transform: none;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .pill--solid {
+    border-color: transparent;
+    background: var(--ink);
+    color: var(--paper);
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
   /* ---------- Botones ---------- */
   .btn {
     --btn-bg: transparent;
     --btn-fg: var(--ink);
+    --btn-border: var(--ink);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5em;
+    gap: 0.6em;
     min-block-size: 2.75rem;
-    padding: 0.75em 1.4em;
-    border: 2px solid var(--ink);
+    padding: 0.7em 1.4em;
+    border: 1.5px solid var(--btn-border);
     border-radius: 999px;
     background: var(--btn-bg);
     color: var(--btn-fg);
@@ -74,31 +182,21 @@
     text-decoration: none;
     cursor: pointer;
     transition:
-      background-color 0.2s,
-      color 0.2s,
-      box-shadow 0.2s,
-      translate 0.2s var(--ease-out-back);
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s;
 
     &:hover {
-      --btn-bg: var(--accent);
-      --btn-fg: var(--on-accent);
-      box-shadow: 4px 4px 0 var(--ink);
-      @media (prefers-reduced-motion: no-preference) {
-        translate: -2px -2px;
-      }
-    }
-
-    &:active {
-      box-shadow: 0 0 0 var(--ink);
-      translate: 0 0;
+      --btn-bg: var(--ink);
+      --btn-fg: var(--paper);
     }
 
     .btn__arrow {
-      transition: translate 0.25s var(--ease-out-back);
+      transition: translate 0.3s var(--ease-out-expo);
     }
     &:hover .btn__arrow {
       @media (prefers-reduced-motion: no-preference) {
-        translate: 0.2em 0;
+        translate: 0.25em 0;
       }
     }
   }
@@ -106,26 +204,34 @@
   .btn--solid {
     --btn-bg: var(--ink);
     --btn-fg: var(--paper);
+
+    &:hover {
+      --btn-bg: var(--accent);
+      --btn-fg: var(--on-accent);
+      --btn-border: var(--accent);
+    }
   }
 
   .btn--sm {
     min-block-size: 2.5rem;
-    padding: 0.55em 1.1em;
+    padding: 0.5em 1.1em;
     font-size: var(--text-caption);
   }
 
-  /* ---------- Enlace con subrayado animado ---------- */
-  .link-fancy {
+  /* ---------- Enlace con subrayado que se dibuja ---------- */
+  .link-line {
     text-decoration: none;
-    background-image: linear-gradient(var(--accent), var(--accent));
+    background-image: linear-gradient(currentColor, currentColor);
     background-repeat: no-repeat;
-    background-position: 0 100%;
-    background-size: 100% 0.12em;
-    transition: background-size 0.3s var(--ease-out-expo);
+    background-position: 100% 100%;
+    background-size: 0% 1.5px;
+    transition: background-size 0.4s var(--ease-out-expo);
 
-    &:hover {
-      background-size: 100% 100%;
-      color: var(--on-accent);
+    &:hover,
+    &:focus-visible,
+    &[aria-current='page'] {
+      background-position: 0 100%;
+      background-size: 100% 1.5px;
     }
 
     @media (forced-colors: active) {
@@ -133,99 +239,35 @@
     }
   }
 
-  /* ---------- Etiquetas / pills ---------- */
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.3em 0.75em;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    font-size: var(--text-caption);
-    font-weight: 500;
-    line-height: 1.2;
+  /* Variante siempre subrayada (enlaces dentro de texto o datos de contacto) */
+  .link-line--on {
+    background-size: 100% 1.5px;
+    background-position: 0 100%;
+
+    &:hover {
+      color: var(--accent-text);
+    }
   }
 
-  /* ---------- Sticker decorativo ---------- */
-  .sticker {
-    display: inline-block;
-    padding: 0.45em 0.9em;
-    border: 2px solid var(--on-accent);
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 700;
-    font-size: var(--text-caption);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    line-height: 1;
-    white-space: nowrap;
-    rotate: var(--tilt, -6deg);
-    box-shadow: 3px 3px 0 var(--on-accent);
-  }
-
-  .sticker--pop {
-    background: var(--pop);
-    color: var(--on-pop);
-    border-color: var(--on-pop);
-    box-shadow: 3px 3px 0 var(--on-pop);
-  }
-
-  /* ---------- Marcas de corte de imprenta ---------- */
-  .crop-marks {
-    position: absolute;
-    inset: 1rem;
-    pointer-events: none;
-    --mark: 1.25rem;
-    --c: var(--line-strong);
-    background:
-      linear-gradient(var(--c), var(--c)) top left / var(--mark) 1px,
-      linear-gradient(var(--c), var(--c)) top left / 1px var(--mark),
-      linear-gradient(var(--c), var(--c)) top right / var(--mark) 1px,
-      linear-gradient(var(--c), var(--c)) top right / 1px var(--mark),
-      linear-gradient(var(--c), var(--c)) bottom left / var(--mark) 1px,
-      linear-gradient(var(--c), var(--c)) bottom left / 1px var(--mark),
-      linear-gradient(var(--c), var(--c)) bottom right / var(--mark) 1px,
-      linear-gradient(var(--c), var(--c)) bottom right / 1px var(--mark);
-    background-repeat: no-repeat;
-  }
-
-  /* ---------- Lockup tipo póster ----------
-     Cada línea se escala hasta ocupar todo el ancho (text-fit).
-     Fallback para navegadores sin text-fit: script en BaseLayout. */
-  .lockup-wrap {
+  /* ---------- Palabra gigante a todo el ancho ----------
+     El tamaño sale de una constante medida con la fuente (--fit-k = ancho de
+     la palabra en em). Sin JS y sin saltos de maquetación: si cambias la
+     palabra o la fuente, vuelve a medir la constante (ver FitWord.astro). */
+  .fit {
     container-type: inline-size;
   }
 
-  .lockup {
-    --lockup-base: clamp(1.5rem, 1rem + 3vw, 5rem);
-    /* Nunca más ancho que el contenedor, aunque el usuario amplíe la fuente */
-    font-size: min(var(--lockup-base), calc(100cqi / var(--lockup-em, 8)));
-    display: flex;
-    flex-direction: column;
-    gap: 0.14em;
-    line-height: 0.9;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
-    text-fit: grow per-line-all 600%;
-
-    > span {
-      display: block;
-      white-space: nowrap;
-      text-box: trim-both cap alphabetic;
-    }
-
-    /* La cursiva tiene ascendentes por encima de la mayúscula: solo recortamos abajo */
-    > .serif-accent {
-      text-box: trim-end cap alphabetic;
-    }
-  }
-
-  @supports not (text-fit: grow) {
-    .lockup > span {
-      width: fit-content;
-      font-size: min(var(--text-fit-scale, 1) * 1em, 600%);
-    }
+  .fit__word {
+    display: block;
+    inline-size: max-content;
+    font-size: calc(100cqi / var(--fit-k));
+    font-weight: 900;
+    line-height: 0.74;
+    letter-spacing: var(--fit-tracking);
+    white-space: nowrap;
+    /* Alinea la tinta (no la caja) con el borde izquierdo del contenedor */
+    margin-inline-start: calc(var(--fit-lsb) * -1em);
+    padding-block: 0.06em 0.04em;
   }
 
   /* ---------- Revelado al hacer scroll (decorativo, sin fallback) ---------- */
@@ -234,7 +276,7 @@
       .reveal {
         animation: reveal-up linear both;
         animation-timeline: view();
-        animation-range: entry 0% entry 70%;
+        animation-range: entry 0% entry 60%;
       }
     }
   }
@@ -242,7 +284,7 @@
   @keyframes reveal-up {
     from {
       opacity: 0;
-      translate: 0 2.5rem;
+      translate: 0 2rem;
     }
   }
 }

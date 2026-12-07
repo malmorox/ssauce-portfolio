@@ -1,0 +1,71 @@
+/* ==========================================================================
+   TRAZOS
+   --------------------------------------------------------------------------
+   Las letras p, f, i de «portfolio» se alargan con el grosor de su asta, se
+   trenzan, bajan por toda la web enlazándose con el contenido (cintas,
+   bucles, costuras…) y entran en la h, la b y la l de «hablemos».
+   Geometría y dibujo en scripts/threads.ts.
+
+   Solo en páginas con <BaseLayout threads> (body[data-threads]).
+   ========================================================================== */
+@layer components {
+  [data-threads] {
+    /* Las dos palabras con trazos miden lo mismo: así el grosor del trazo
+       coincide en la salida y en la llegada. «hablemos» (4,66 em) es la más
+       ancha y manda en pantallas estrechas. */
+    --stroke-size: min(calc((100cqi - 2 * var(--gutter)) / 4.8), calc(7rem + 7cqi));
+    /* Asta de Open Sauce Black ≈ 0,17 em (medido) */
+    --stroke-stem: calc(var(--stroke-size) * 0.17);
+    /* Hueco entre trazos, en astas. threads.ts lo lee de aquí. */
+    --stroke-gap: 0.32;
+    --lane: calc(var(--stroke-stem) * (3 + 2 * var(--stroke-gap)));
+    /* Lo que se aparta el contenido para dejar libre el carril */
+    --lane-space: calc(var(--lane) + max(1rem, var(--stroke-stem)));
+
+    & main {
+      container-type: inline-size;
+    }
+
+    & main .wrap {
+      padding-inline-start: calc(var(--gutter) + var(--lane-space));
+    }
+  }
+
+  /* La capa vive en z-index -1 del contexto raíz: por encima del papel (que va
+     en <html>) y por debajo del contenido. Las bandas oscuras (.band-inverse)
+     pintan su fondo en z-index -2 para que los trazos pasen por encima. */
+  .threads {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  /* Capa delantera: los tramos que pasan por encima de cintas y tarjetas.
+     Por debajo de la cabecera (z-index 10). */
+  .threads--front {
+    z-index: 1;
+  }
+
+  .threads__svg {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    overflow: visible;
+  }
+
+  /* threads.ts dibuja cada tramo y lo liga al scroll con Web Animations */
+  .thread-path {
+    fill: none;
+    stroke: var(--c);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (forced-colors: active) {
+    .threads {
+      display: none;
+    }
+  }
+}

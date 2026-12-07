@@ -16,7 +16,7 @@
       { "value": "3,1M", "label": "visualizaciones" },
       { "value": "x2", "label": "ventas en julio" }
     ],
-    "color": "wild-strawberry",
+    "color": "bubblegum-pink",
     "variant": 1,
     "cover": null,
     "images": [],
@@ -38,7 +38,7 @@
       { "value": "+28%", "label": "clientes nuevos" },
       { "value": "2", "label": "locales nuevos" }
     ],
-    "color": "light-green",
+    "color": "sunflower-gold",
     "variant": 2,
     "cover": null,
     "images": [],
@@ -60,7 +60,7 @@
       { "value": "+120K", "label": "descargas" },
       { "value": "8,4%", "label": "engagement medio" }
     ],
-    "color": "cerulean",
+    "color": "dark-cyan",
     "variant": 3,
     "cover": null,
     "images": [],
@@ -82,7 +82,7 @@
       { "value": "5", "label": "nombres registrados" },
       { "value": "Top 3", "label": "en su categoría" }
     ],
-    "color": "deep-space-blue",
+    "color": "bright-indigo",
     "variant": 1,
     "cover": null,
     "images": [],
@@ -104,7 +104,7 @@
       { "value": "Sold out", "label": "en 3 semanas" },
       { "value": "+60K", "label": "escaneos QR" }
     ],
-    "color": "lavender-blush",
+    "color": "ink-black",
     "variant": 2,
     "cover": null,
     "images": [],
@@ -126,7 +126,7 @@
       { "value": "-35%", "label": "llamadas a soporte" },
       { "value": "4,8★", "label": "valoración en tiendas" }
     ],
-    "color": "wild-strawberry",
+    "color": "bubblegum-pink",
     "variant": 3,
     "cover": null,
     "images": [],

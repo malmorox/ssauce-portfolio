@@ -1,58 +1,87 @@
 ---
-import Lockup from '@components/ui/Lockup.astro';
-import SectionLabel from '@components/ui/SectionLabel.astro';
+import StrokeWord from '@components/ui/StrokeWord.astro';
 import profile from '@data/profile.json';
+import { publicFileExists } from '@utils/files';
+
+const linkedin = profile.socials.find((s) => s.label === 'LinkedIn');
+const hasCv = publicFileExists(profile.cv);
 ---
 
-<section class="section contact surface-inverse" id="contacto" aria-labelledby="contact-title">
+<section class="section contact band-inverse" id="contacto" aria-labelledby="contact-title">
   <div class="wrap">
-    <SectionLabel number="06" label="El call to action" />
-
-    <Lockup
-      as="h2"
-      id="contact-title"
-      class="contact__lockup"
-      lines={['¿Tienes un brief?', { text: 'Hablemos.', serif: true, class: 'contact__accent' }]}
-    />
+    <header class="section-head">
+      <div class="section-head__main">
+        <p class="section-head__sticker">no pierdas el hilo</p>
+        <h2 id="contact-title" class="section-head__title">contacto</h2>
+      </div>
+      <p class="section-head__aside">
+        ¿Un proyecto, una vacante o una idea a medio cocinar? Escríbeme y lo vemos.
+      </p>
+    </header>
 
     <div class="contact__grid">
       <div class="contact__mail">
-        <p class="contact__kicker">Escríbeme a</p>
-        <a class="contact__email link-fancy" href={`mailto:${profile.email}`}>{profile.email}</a>
-        <button class="btn btn--sm contact__copy" type="button" data-copy={profile.email}>
-          Copiar email
-        </button>
+        <p class="kicker">Escríbeme a</p>
+        <a class="contact__email link-line link-line--on" href={`mailto:${profile.email}`}>
+          {profile.email}
+        </a>
+        <div class="contact__actions">
+          <button class="btn btn--sm" type="button" data-copy={profile.email}>Copiar email</button>
+          {
+            hasCv && (
+              <a class="btn btn--sm" href={profile.cv} download>
+                Descargar CV <span class="btn__arrow" aria-hidden="true">↓</span>
+              </a>
+            )
+          }
+        </div>
       </div>
 
-      <div>
-        <p class="contact__kicker">O búscame en</p>
-        <ul class="contact__socials">
-          {
-            profile.socials.map((social) => (
-              <li>
-                <a class="link-fancy" href={social.url} rel="noopener noreferrer">
-                  {social.label} <span aria-hidden="true">↗</span>
+      <dl class="contact__details">
+        {
+          linkedin && (
+            <div>
+              <dt>LinkedIn</dt>
+              <dd>
+                <a class="link-line link-line--on" href={linkedin.url} rel="noopener noreferrer">
+                  {linkedin.handle} <span aria-hidden="true">↗</span>
                 </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+              </dd>
+            </div>
+          )
+        }
+        <div>
+          <dt>Desde</dt>
+          <dd>{profile.location}</dd>
+        </div>
+        {
+          profile.availability.open && (
+            <div>
+              <dt>Ahora mismo</dt>
+              <dd class="contact__available">{profile.availability.label}</dd>
+            </div>
+          )
+        }
+      </dl>
     </div>
+
+    <StrokeWord
+      class="contact__word"
+      role="end"
+      text="hablemos"
+      lsb={0.0469}
+      strokes={[
+        { index: 0, color: 'bubblegum-pink' }, // h
+        { index: 2, color: 'bright-indigo' }, // b
+        { index: 3, color: 'dark-cyan' }, // l
+      ]}
+    />
   </div>
 </section>
 
 <style>
   .contact {
-    border-block-end: 1px solid var(--line);
-  }
-
-  .contact :global(.contact__lockup) {
-    margin-block: clamp(2.5rem, 2rem + 3vw, 4.5rem);
-  }
-
-  .contact :global(.contact__accent) {
-    color: var(--accent-text);
+    padding-block-end: clamp(1.5rem, 1rem + 2vw, 3rem);
   }
 
   .contact__grid {
@@ -60,38 +89,70 @@ import profile from '@data/profile.json';
     gap: 3rem;
 
     @media (min-width: 52rem) {
-      grid-template-columns: 1.6fr 1fr;
-      align-items: start;
+      grid-template-columns: minmax(6rem, 1fr) 3fr minmax(16rem, 2fr);
+
+      .contact__mail {
+        grid-column: 2;
+      }
     }
   }
 
-  .contact__kicker {
-    font-size: var(--text-caption);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-  }
-
   .contact__mail {
+    container-type: inline-size;
     display: grid;
     justify-items: start;
     gap: 1rem;
+    min-inline-size: 0;
   }
 
+  /* El email cabe siempre en una línea: ~13.5em de ancho a este peso */
   .contact__email {
-    font-size: var(--text-display);
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    max-inline-size: 100%;
+    font-size: min(var(--text-display), 7cqi);
+    font-weight: 800;
+    letter-spacing: -0.04em;
     line-height: 1.15;
+    white-space: nowrap;
   }
 
-  .contact__socials {
+  .contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .contact__details {
     display: grid;
+    gap: 1.25rem;
+    align-content: start;
+
+    dt {
+      font-size: var(--text-caption);
+      color: var(--ink-soft);
+    }
+
+    dd {
+      font-weight: 600;
+    }
+  }
+
+  .contact__available {
+    display: inline-flex;
+    align-items: center;
     gap: 0.5rem;
-    margin-block-start: 1rem;
-    font-size: var(--text-title);
-    font-weight: 700;
+
+    &::before {
+      content: '';
+      inline-size: 0.55rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--color-sunflower-gold);
+    }
+  }
+
+  /* Hueco para que los trazos giren por encima de la palabra y entren en ella */
+  .contact :global(.contact__word) {
+    margin-block-start: calc(var(--stroke-stem) * 6);
   }
 </style>
 
@@ -102,9 +163,9 @@ import profile from '@data/profile.json';
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(button.dataset.copy ?? '');
-        toast({ title: 'Email copiado', body: 'Ahora te toca a ti. Te leo 😉' });
+        toast({ title: 'Email copiado', body: 'Te leo pronto.' });
       } catch {
-        toast({ title: 'No he podido copiarlo', body: 'Selecciona el email y cópialo a mano.' });
+        toast({ title: 'No se ha podido copiar', body: 'Selecciona el email y cópialo a mano.' });
       }
     });
   });

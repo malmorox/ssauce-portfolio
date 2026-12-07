@@ -4,16 +4,18 @@
    ⚠️  Para cambiar los colores del portfolio, toca SOLO este bloque.
    El resto del sitio nunca usa estos valores directamente: usa los tokens
    semánticos de abajo (--paper, --ink, --accent…).
-   También generan utilidades de Tailwind: bg-cerulean, text-night…
+   También generan utilidades de Tailwind: bg-bubblegum-pink, text-ink-black…
    ========================================================================== */
 @theme {
-  --color-cerulean: #007ea7;
-  --color-light-green: #91f5ad;
-  --color-deep-space-blue: #003249;
-  --color-wild-strawberry: #f75590;
-  --color-lavender-blush: #eee5e9;
-  /* Derivado: deep-space más profundo, para tinta sobre fresa y fondos nocturnos */
-  --color-night: #001722;
+  --color-ink-black: #071013;
+  --color-bubblegum-pink: #ff4d80;
+  --color-dark-cyan: #368f8b;
+  --color-bright-indigo: #5438dc;
+  --color-sunflower-gold: #f7b32b;
+
+  /* Neutros derivados (no son de la paleta, pero hace falta un papel) */
+  --color-bone: #f3f1ec;
+  --color-sand: #e7e3d9;
 
   /* Escala tipográfica fluida (máximo ≤ 2.5× el mínimo para respetar el zoom) */
   --text-caption: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
@@ -24,14 +26,12 @@
   --text-mega: clamp(2.25rem, 1.3rem + 4.4vw, 5.5rem);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Utilidades de Tailwind que apuntan a tokens semánticos (se resuelven en
-   cada elemento, así .surface-inverse puede reinvertirlos localmente). */
+   cada elemento, así las superficies invertidas los cambian localmente). */
 @theme inline {
-  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-sans: var(--font-open-sauce), ui-sans-serif, system-ui, sans-serif;
 
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
@@ -40,10 +40,6 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
-  --color-pop: var(--pop);
-  --color-on-pop: var(--on-pop);
-  --color-cool: var(--cool);
-  --color-on-cool: var(--on-cool);
   --color-accent-text: var(--accent-text);
 }
 
@@ -51,67 +47,44 @@
    2. TOKENS SEMÁNTICOS
    --------------------------------------------------------------------------
    Contrastes comprobados (WCAG):
-   · ink sobre paper ............ 12:1   · ink-soft sobre paper ... ≥ 5.5:1
-   · accent-text (solo ≥ 24px) .. 3.7:1  · on-accent sobre accent .. 5.8:1
-   · El fresa NUNCA se usa como color de texto sobre lavanda (2.6:1).
+   · ink sobre paper ............ 17:1   · ink-soft sobre paper ... ≥ 6:1
+   · indigo sobre paper ......... 6.2:1  · ink sobre rosa ......... 6:1
+   · gold sobre ink ............. 10.5:1 · ink sobre gold ......... 10.5:1
+   · El rosa, el cian y el oro NUNCA se usan como texto sobre papel.
    ========================================================================== */
 @layer base {
   :root {
-    color-scheme: light dark;
-
-    --paper: var(--color-lavender-blush);
-    --ink: var(--color-deep-space-blue);
-    --soft-amount: 75%;
-
-    --accent: var(--color-wild-strawberry); /* fondos, stickers, subrayados */
-    --on-accent: var(--color-night);
-    --pop: var(--color-light-green);
-    --on-pop: var(--color-deep-space-blue);
-    --cool: var(--color-cerulean);
-    --on-cool: #fff;
-    --accent-text: var(--color-cerulean); /* solo texto grande */
-
-    --inverse-paper: var(--color-deep-space-blue);
-    --inverse-ink: var(--color-lavender-blush);
-    --inverse-accent-text: var(--color-light-green);
-
-    /* Modo oscuro automático según el sistema */
-    @media (prefers-color-scheme: dark) {
-      --paper: var(--color-deep-space-blue);
-      --ink: var(--color-lavender-blush);
-      --accent-text: var(--color-light-green);
-      --inverse-paper: var(--color-night);
-    }
-  }
-
-  /* 🌶️ Easter egg: escribe «salsa» en el teclado */
-  :root[data-theme='picante'] {
     color-scheme: light;
 
-    --paper: var(--color-wild-strawberry);
-    --ink: var(--color-night);
-    --soft-amount: 88%;
+    --paper: var(--color-bone);
+    --ink: var(--color-ink-black);
+    --soft-amount: 74%;
 
-    --accent: var(--color-light-green);
-    --on-accent: var(--color-night);
-    --pop: var(--color-lavender-blush);
-    --on-pop: var(--color-night);
-    --cool: var(--color-deep-space-blue);
-    --on-cool: var(--color-lavender-blush);
-    --accent-text: var(--color-night);
+    --accent: var(--color-bubblegum-pink); /* fondos, líneas, subrayados */
+    --on-accent: var(--color-ink-black);
+    --accent-text: var(--color-bright-indigo); /* texto de acento sobre papel */
+    --card: var(--color-sand);
 
-    --inverse-paper: var(--color-night);
-    --inverse-ink: var(--color-lavender-blush);
-    --inverse-accent-text: var(--color-wild-strawberry);
+    --inverse-paper: var(--color-ink-black);
+    --inverse-ink: var(--color-bone);
+    --inverse-accent-text: var(--color-sunflower-gold);
+
+    /* Radios: tarjetas grandes y suaves, como fichas de un CV impreso */
+    --radius-sm: 0.75rem;
+    --radius-md: 1.25rem;
+    --radius-lg: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+
+    --gutter: max(1rem, 3.5vw);
   }
 
   /* Tokens derivados: se recalculan allí donde cambian paper/ink */
   :root,
-  .surface-inverse {
+  .surface-inverse,
+  .band-inverse {
     --paper-2: color-mix(in oklab, var(--paper), var(--ink) 6%);
     --ink-soft: color-mix(in oklab, var(--ink) var(--soft-amount), var(--paper));
-    --line: color-mix(in oklab, var(--ink) 18%, transparent);
-    --line-strong: color-mix(in oklab, var(--ink) 60%, var(--paper));
+    --line: color-mix(in oklab, var(--ink) 16%, transparent);
+    --line-strong: color-mix(in oklab, var(--ink) 55%, var(--paper));
   }
 
   @media (forced-colors: active) {

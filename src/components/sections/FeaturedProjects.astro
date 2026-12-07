@@ -1,5 +1,4 @@
 ---
-import SectionLabel from '@components/ui/SectionLabel.astro';
 import ProjectCard from '@components/projects/ProjectCard.astro';
 import { featuredProjects, projects } from '@utils/projects';
 
@@ -8,22 +7,25 @@ const featured = featuredProjects.slice(0, 4);
 
 <section class="section featured" id="proyectos" aria-labelledby="featured-title">
   <div class="wrap">
-    <SectionLabel number="04" label="Las campañas" />
+    <header class="section-head">
+      <div class="section-head__main">
+        <p class="section-head__sticker">atando cabos</p>
+        <h2 id="featured-title" class="section-head__title">proyectos</h2>
+      </div>
+      <div class="section-head__aside featured__aside">
+        <p>Una selección de campañas, branding, redacción y social media.</p>
+        <a class="btn" href="/projects">
+          Ver los {projects.length} <span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </header>
 
-    <div class="featured__head">
-      <h2 id="featured-title" class="featured__title">
-        Proyectos <span class="serif-accent">destacados</span>
-      </h2>
-      <a class="btn" href="/projects">
-        Ver los {projects.length} proyectos <span class="btn__arrow" aria-hidden="true">→</span>
-      </a>
-    </div>
-
-    <ul class="featured__grid">
+    <!-- El hilo rosa baja por la calle entre las dos columnas (threads.ts) -->
+    <ul class="featured__grid" data-thread-behind="bubblegum-pink">
       {
-        featured.map((project) => (
+        featured.map((project, i) => (
           <li class="reveal">
-            <ProjectCard project={project} />
+            <ProjectCard project={project} index={i + 1} />
           </li>
         ))
       }
@@ -32,37 +34,31 @@ const featured = featuredProjects.slice(0, 4);
 </section>
 
 <style>
-  .featured__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 1.5rem;
-    margin-block: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  .featured__aside {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
   }
 
-  .featured__title {
-    font-size: var(--text-mega);
-    letter-spacing: -0.04em;
-    line-height: 0.95;
+  /* Dos columnas, la segunda desplazada: ritmo de revista */
+  .featured__grid {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 3vw, 5rem) clamp(1.25rem, 0.5rem + 2.5vw, 3rem);
 
-    .serif-accent {
-      color: var(--accent-text);
+    @media (min-width: 48rem) {
+      grid-template-columns: 1fr 1fr;
+      column-gap: calc(var(--stroke-stem, 1rem) + clamp(2rem, 1rem + 2.5vw, 4rem));
+
+      > :nth-child(even) {
+        margin-block-start: clamp(4rem, 2rem + 6vw, 9rem);
+        margin-block-end: calc(-1 * clamp(4rem, 2rem + 6vw, 9rem));
+      }
     }
   }
 
-  /* Rejilla editorial asimétrica */
-  .featured__grid {
-    display: grid;
-    gap: clamp(2.5rem, 2rem + 2vw, 4rem) clamp(1rem, 0.5rem + 2vw, 2.5rem);
-
+  .featured {
     @media (min-width: 48rem) {
-      grid-template-columns: repeat(12, 1fr);
-
-      > :nth-child(4n + 1) { grid-column: span 7; }
-      > :nth-child(4n + 2) { grid-column: span 5; margin-block-start: 6rem; }
-      > :nth-child(4n + 3) { grid-column: span 5; }
-      > :nth-child(4n + 4) { grid-column: span 7; margin-block-start: -4rem; }
+      padding-block-end: calc(clamp(4rem, 2.5rem + 5vw, 8rem) + clamp(4rem, 2rem + 6vw, 9rem));
     }
   }
 </style>
