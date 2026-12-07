@@ -3,28 +3,31 @@
    ========================================================================== */
 @layer base {
   :root {
+    /* Grano de papel: ruido SVG en escala de grises, muy sutil */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E");
     accent-color: var(--accent);
-    scroll-padding-block-start: 6rem;
+    scroll-padding-block-start: 2rem;
 
     @media (prefers-reduced-motion: no-preference) {
       scroll-behavior: smooth;
     }
   }
 
+  /* El fondo va SOLO en <html> (se pinta en el lienzo). Así los hilos del
+     hero (z-index: -1) quedan por encima del papel y por debajo del contenido. */
   html {
     background-color: var(--paper);
+    background-image: var(--grain);
     color: var(--ink);
   }
 
   body {
+    position: relative;
     min-block-size: 100dvh;
     font-family: var(--font-sans);
     font-size: var(--text-body);
+    font-weight: 400;
     line-height: 1.55;
-    font-optical-sizing: auto;
-    background-color: var(--paper);
-    /* Grano de papel: ruido SVG en escala de grises, muy sutil */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
     overflow-x: clip;
   }
 
@@ -32,9 +35,9 @@
   h2,
   h3,
   h4 {
-    line-height: 1.05;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
 
@@ -55,19 +58,8 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--ink);
+    outline: 3px solid var(--accent-text);
     outline-offset: 3px;
     border-radius: 0.25rem;
-  }
-
-  /* Tailwind preflight quita el margin:auto que centra los modales */
-  dialog:modal {
-    margin: auto;
-    overscroll-behavior: contain;
-  }
-
-  dialog::backdrop {
-    overflow: hidden;
-    overscroll-behavior: contain;
   }
 }

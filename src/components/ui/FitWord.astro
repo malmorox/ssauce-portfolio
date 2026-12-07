@@ -1,0 +1,41 @@
+---
+/**
+ * Palabra gigante que ocupa exactamente el ancho de su contenedor.
+ *
+ * El tamaño se calcula solo con CSS (100cqi / k), así que no hay JS ni saltos
+ * de maquetación. `k` y `lsb` dependen de la palabra, el peso y el tracking:
+ * si cambias cualquiera de ellos, vuelve a medirlos en la consola del
+ * navegador con la web abierta (ejemplo para «Proyectos» con tracking -0.06):
+ *
+ *   const f = getComputedStyle(document.documentElement)
+ *     .getPropertyValue('--font-open-sauce').split(',')[0];
+ *   const c = document.createElement('canvas').getContext('2d');
+ *   c.font = `900 1000px ${f}`;
+ *   c.letterSpacing = '-60px'; // tracking × 1000
+ *   const m = c.measureText('Proyectos');
+ *   ({ k: (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / 1000,
+ *      lsb: -m.actualBoundingBoxLeft / 1000 });
+ *
+ * Para la palabra de la home con trazos, ver StrokeWord.astro.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+  text: string;
+  /** Ancho de la TINTA de la palabra en em (de la primera a la última letra, con tracking) */
+  k: number;
+  /** Hueco entre el origen de la primera letra y su tinta, en em */
+  lsb: number;
+  /** Tracking (letter-spacing) en em */
+  tracking?: number;
+  class?: string;
+}
+
+const { text, k, lsb, tracking = -0.06, class: className, ...attrs } = Astro.props;
+
+const style = `--fit-k: ${k}; --fit-lsb: ${lsb}; --fit-tracking: ${tracking}em`;
+---
+
+<div class:list={['fit', className]} {...attrs}>
+  <span class="fit__word" style={style}>{text}</span>
+</div>

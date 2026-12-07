@@ -1,251 +1,562 @@
 ---
-import Lockup from '@components/ui/Lockup.astro';
-import SectionLabel from '@components/ui/SectionLabel.astro';
 import profile from '@data/profile.json';
+import experience from '@data/experience.json';
+import { publicFileExists } from '@utils/files';
 
-const { manifesto, bio, stats } = profile.about;
+const { about, education, congresses, skills, tools } = profile;
+const linkedin = profile.socials.find((s) => s.label === 'LinkedIn');
+const hasCv = publicFileExists(profile.cv);
 const initials = profile.name
   .split(' ')
   .map((w) => w[0])
   .join('');
+
+const SWATCHES = ['bubblegum-pink', 'dark-cyan', 'bright-indigo', 'sunflower-gold'];
 ---
 
-<section class="section about" id="sobre-mi" aria-labelledby="about-title">
+<section class="section about band-inverse" id="sobre-mi" aria-labelledby="about-title">
   <div class="wrap">
-    <SectionLabel number="02" label="El insight" />
+    <header class="section-head">
+      <div class="section-head__main">
+        <p class="section-head__sticker">tirando del hilo</p>
+        <h2 id="about-title" class="section-head__title">sobre mí</h2>
+      </div>
+      <p class="section-head__aside">
+        Formación, experiencia y herramientas: lo que hay detrás de cada idea.
+      </p>
+    </header>
 
-    <div class="about__grid">
-      <figure class="about__photo reveal">
-        <span class="about__tape about__tape--a" aria-hidden="true"></span>
-        <span class="about__tape about__tape--b" aria-hidden="true"></span>
+    <div class="bento" data-thread-behind="bright-indigo">
+      <div class="bento__col">
+      <!-- Foto -->
+      <figure class="card card--photo">
         {
           profile.photo ? (
-            <img src={profile.photo} alt={`Retrato de ${profile.name}`} loading="lazy" decoding="async" />
+            <img
+              class="photo__img"
+              src={profile.photo}
+              alt={`Retrato de ${profile.name}`}
+              loading="lazy"
+              decoding="async"
+            />
           ) : (
-            <div class="about__photo-placeholder" aria-hidden="true">
+            <div class="photo__placeholder" aria-hidden="true">
               <span>{initials}</span>
             </div>
           )
         }
-        <figcaption class="serif-accent">
-          {profile.photo ? profile.name : 'Aquí irá una foto muy profesional (o no).'}
+        <figcaption class="photo__caption">
+          <span class="pill pill--solid photo__name">{profile.name}</span>
+          <ul class="photo__tags" aria-label="Áreas">
+            {about.tags.map((tag) => <li class="pill">{tag}</li>)}
+          </ul>
         </figcaption>
       </figure>
 
-      <div class="about__content">
-        <Lockup
-          as="h2"
-          id="about-title"
-          lines={[manifesto[0], manifesto[1], { text: manifesto[2], serif: true, class: 'about__accent' }]}
-        />
-
-        <div class="about__bio">
-          {bio.map((paragraph) => <p>{paragraph}</p>)}
+      <!-- Perfil -->
+      <article class="card card--profile" aria-labelledby="card-profile">
+        <span class="card__dots" aria-hidden="true"><i></i><i></i></span>
+        <h3 id="card-profile" class="card__title">Perfil</h3>
+        <p class="profile__greeting">{about.greeting}</p>
+        <div class="profile__bio">
+          {about.bio.map((paragraph) => <p>{paragraph}</p>)}
         </div>
+      </article>
+      </div>
 
-        <dl class="about__stats">
+      <div class="bento__col">
+      <!-- Experiencia -->
+      <article class="card card--experience" aria-labelledby="card-experience">
+        <h3 id="card-experience" class="card__title">Experiencia</h3>
+        <ol class="timeline">
           {
-            stats.map((stat) => (
-              <div class="about__stat reveal">
-                <dt>{stat.label}</dt>
-                <dd>{stat.value}</dd>
-              </div>
+            experience.map((job) => (
+              <li class="timeline__item">
+                <p class="pill timeline__period">
+                  <time datetime={job.start}>{job.startLabel}</time>
+                  <span aria-hidden="true">–</span>
+                  <span class="sr-only">a</span>
+                  {job.end ? <time datetime={job.end}>{job.end}</time> : <span>hoy</span>}
+                </p>
+                <h4 class="timeline__role">{job.role}</h4>
+                <p class="timeline__place">{job.company}</p>
+                <ul class="timeline__list">
+                  {job.highlights.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </li>
             ))
           }
-        </dl>
-      </div>
-    </div>
+        </ol>
+      </article>
 
-    <div class="toolbox">
-      <h3 class="toolbox__title">Mi caja de herramientas</h3>
-      <ul class="toolbox__list">
-        {profile.tools.map((tool) => <li class="toolbox__item">{tool}</li>)}
-      </ul>
+      <!-- Formación -->
+      <article class="card card--education" aria-labelledby="card-education">
+        <h3 id="card-education" class="card__title">Formación</h3>
+        <ol class="timeline">
+          {
+            education.map((item) => (
+              <li class="timeline__item">
+                <p class="pill timeline__period">
+                  <time datetime={item.start}>{item.start}</time>
+                  <span aria-hidden="true">–</span>
+                  <span class="sr-only">a</span>
+                  <time datetime={item.end}>{item.end}</time>
+                </p>
+                <h4 class="timeline__role">{item.title}</h4>
+                <p class="timeline__place">{item.place}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </article>
+      </div>
+
+      <div class="bento__col">
+      <!-- Herramientas -->
+      <article class="card card--tools" aria-labelledby="card-tools">
+        <h3 id="card-tools" class="card__title">Herramientas</h3>
+        <ul class="tools">
+          {
+            tools.map((tool, i) => (
+              <li style={`--swatch: var(--color-${SWATCHES[i % SWATCHES.length]})`}>{tool}</li>
+            ))
+          }
+        </ul>
+      </article>
+
+      <!-- Habilidades -->
+      <article class="card card--skills" aria-labelledby="card-skills">
+        <span class="card__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <h3 id="card-skills" class="card__title">Habilidades</h3>
+        <ul class="skills">
+          {skills.map((skill) => <li class="pill">{skill}</li>)}
+        </ul>
+      </article>
+
+      <!-- Congresos -->
+      <article class="card card--congresses" aria-labelledby="card-congresses">
+        <h3 id="card-congresses" class="card__title">Congresos</h3>
+        <ul class="congresses">
+          {congresses.map((item) => <li>{item}</li>)}
+        </ul>
+      </article>
+      </div>
+
+      <!-- Contacto -->
+      <article class="card card--contact" aria-labelledby="card-contact">
+        <h3 id="card-contact" class="card__title">Contacto</h3>
+        <ul class="contact-list">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+              <path d="m4 7 8 6 8-6"></path>
+            </svg>
+            <a class="link-line link-line--on" href={`mailto:${profile.email}`}>{profile.email}</a>
+          </li>
+          {
+            linkedin && (
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 17 17 7M9 7h8v8" />
+                </svg>
+                <a class="link-line link-line--on" href={linkedin.url} rel="noopener noreferrer">
+                  LinkedIn · {linkedin.handle}
+                </a>
+              </li>
+            )
+          }
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"></path>
+              <circle cx="12" cy="9.5" r="2.5"></circle>
+            </svg>
+            {profile.location}
+          </li>
+        </ul>
+        {
+          hasCv && (
+            <a class="btn btn--solid contact-card__cv" href={profile.cv} download>
+              Descargar CV <span class="btn__arrow" aria-hidden="true">↓</span>
+            </a>
+          )
+        }
+      </article>
     </div>
   </div>
 </section>
 
 <style>
-  .about__grid {
+  /* ---------- Rejilla de fichas ----------
+     Móvil y tablet: las columnas no existen (display: contents) y cada
+     ficha va a su área. Escritorio: tres columnas independientes cuyas
+     alturas se igualan estirando la foto, la formación y los congresos. */
+  .bento {
+    --bento-gap: clamp(1rem, 0.5rem + 1.5vw, 2rem);
     display: grid;
-    gap: clamp(3rem, 2rem + 4vw, 6rem);
-    margin-block-start: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+    gap: var(--bento-gap);
 
-    @media (min-width: 56rem) {
-      grid-template-columns: minmax(16rem, 0.75fr) 1.5fr;
-      align-items: start;
+    /* Con dos o más columnas, el hilo índigo asoma entre ellas: hueco de
+       sobra para que se vea entero */
+    @media (min-width: 48rem) {
+      column-gap: max(var(--bento-gap), calc(var(--stroke-stem, 0px) + 2.5rem));
+    }
+    grid-template-areas:
+      'photo'
+      'profile'
+      'experience'
+      'education'
+      'tools'
+      'skills'
+      'congresses'
+      'contact';
+
+    @media (min-width: 48rem) {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        'photo      profile'
+        'experience education'
+        'experience congresses'
+        'experience tools'
+        'skills     skills'
+        'contact    contact';
+    }
+
+    @media (min-width: 72rem) {
+      grid-template-columns: 1fr 1.1fr 1fr;
+      grid-template-areas: none;
     }
   }
 
-  /* ---------- Polaroid ---------- */
-  .about__photo {
+  .bento__col {
+    display: contents;
+
+    @media (min-width: 72rem) {
+      display: flex;
+      flex-direction: column;
+      gap: var(--bento-gap);
+
+      > .card--photo,
+      > .card--education,
+      > .card--congresses {
+        flex-grow: 1;
+      }
+    }
+  }
+
+  /* ---------- Ficha ---------- */
+  .card {
+    --pad: clamp(1.25rem, 0.9rem + 1.4vw, 2.25rem);
     position: relative;
-    justify-self: center;
-    inline-size: min(100%, 22rem);
-    padding: 0.9rem 0.9rem 0;
-    background: color-mix(in oklab, var(--color-lavender-blush), white 55%);
-    color: var(--color-deep-space-blue);
-    border-radius: 0.35rem;
-    box-shadow:
-      0 1px 2px rgb(0 23 34 / 0.12),
-      0 18px 40px -12px rgb(0 23 34 / 0.35);
-    rotate: -3deg;
-    transition: rotate 0.5s var(--ease-out-back);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: var(--pad);
+    border-radius: var(--radius-sm);
+    background: var(--card-bg);
+    color: var(--card-ink);
+    /* Dentro de la ficha volvemos a tokens claros (o a los de su color) */
+    --card-bg: var(--color-sand);
+    --card-ink: var(--color-ink-black);
+    --paper: var(--card-bg);
+    --ink: var(--card-ink);
+    --ink-soft: color-mix(in oklab, var(--card-ink) 80%, var(--card-bg));
+    --accent-text: var(--color-bright-indigo);
+  }
 
-    &:hover {
-      rotate: 1deg;
-    }
+  /* Fichas de color: más vivo, sin perder contraste (texto tinta sobre rosa,
+     oro y cian; hueso sobre índigo) */
+  .card--profile {
+    --card-bg: var(--color-bubblegum-pink);
+  }
+  .card--skills {
+    --card-bg: var(--color-sunflower-gold);
+  }
+  .card--education {
+    --card-bg: var(--color-dark-cyan);
+    --ink-soft: var(--color-ink-black);
+  }
+  .card--congresses {
+    --card-bg: var(--color-bright-indigo);
+    --card-ink: var(--color-bone);
+    --ink-soft: var(--color-bone);
 
-    img,
-    .about__photo-placeholder {
-      display: block;
-      inline-size: 100%;
-      aspect-ratio: 4 / 5;
-      object-fit: cover;
-    }
-
-    figcaption {
-      padding: 0.9rem 0.25rem 1.1rem;
-      font-size: var(--text-lead);
-      line-height: 1.2;
-      text-align: center;
-      text-wrap: balance;
-    }
-
-    @media (min-width: 56rem) {
-      position: sticky;
-      inset-block-start: 7rem;
+    .congresses li {
+      border-color: var(--color-sunflower-gold);
     }
   }
 
-  .about__photo-placeholder {
+  /* La foto, un pelín torcida, como pegada a mano */
+  .card--photo {
+    rotate: -1.5deg;
+  }
+
+  /* Esquinas grandes alternas, como fichas troqueladas */
+  .card--photo,
+  .card--education {
+    border-start-start-radius: var(--radius-lg);
+  }
+  .card--experience,
+  .card--skills {
+    border-start-end-radius: var(--radius-lg);
+  }
+  .card--profile,
+  .card--congresses,
+  .card--contact {
+    border-end-end-radius: var(--radius-lg);
+  }
+
+  .card--photo { grid-area: photo; }
+  .card--profile { grid-area: profile; }
+  .card--experience { grid-area: experience; }
+  .card--education { grid-area: education; }
+  .card--tools { grid-area: tools; }
+  .card--skills { grid-area: skills; }
+  .card--congresses { grid-area: congresses; }
+  .card--contact {
+    grid-area: contact;
+
+    @media (min-width: 72rem) {
+      grid-area: auto;
+      grid-column: 1 / -1;
+    }
+  }
+
+  .card__title {
+    font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.5rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    text-transform: uppercase;
+  }
+
+  /* Puntos decorativos de esquina */
+  .card__dots {
+    position: absolute;
+    inset-block-start: var(--pad);
+    inset-inline-end: var(--pad);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    i {
+      inline-size: 0.6rem;
+      aspect-ratio: 1;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+    }
+    i:last-child {
+      background: currentColor;
+    }
+  }
+
+  /* ---------- Foto ---------- */
+  .card--photo {
+    min-block-size: 26rem;
+    padding: 0;
+    overflow: hidden;
+    justify-content: flex-end;
+    background: var(--color-ink-black);
+    color: var(--color-bone);
+  }
+
+  .photo__img,
+  .photo__placeholder {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .photo__img {
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.05);
+  }
+
+  .photo__placeholder {
     display: grid;
     place-items: center;
-    container-type: inline-size;
+    container-type: size;
     background:
-      radial-gradient(circle at 70% 25%, var(--color-light-green) 0 22%, transparent 22.5%),
-      linear-gradient(160deg, var(--color-cerulean), var(--color-deep-space-blue));
+      radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.18), transparent 55%),
+      linear-gradient(165deg, #5b6062, #1c2224);
 
     span {
-      font-size: 42cqi;
-      font-weight: 800;
-      letter-spacing: -0.06em;
-      color: var(--color-wild-strawberry);
+      font-size: 55cqmin;
+      font-weight: 900;
+      letter-spacing: -0.08em;
+      color: rgb(243 241 236 / 0.14);
     }
   }
 
-  .about__tape {
-    position: absolute;
-    z-index: 1;
-    inline-size: 5.5rem;
-    block-size: 1.6rem;
-    background: color-mix(in oklab, var(--color-light-green) 70%, transparent);
-    inset-block-start: -0.7rem;
-  }
-  .about__tape--a {
-    inset-inline-start: -1rem;
-    rotate: -28deg;
-  }
-  .about__tape--b {
-    inset-inline-end: -1rem;
-    rotate: 24deg;
-    background: color-mix(in oklab, var(--color-wild-strawberry) 70%, transparent);
-  }
-
-  /* ---------- Texto ---------- */
-  .about__content {
+  .photo__caption {
+    position: relative;
     display: grid;
-    gap: 2.5rem;
+    justify-items: start;
+    gap: 0.6rem;
+    padding: var(--pad);
+    background: linear-gradient(transparent, rgb(7 16 19 / 0.55));
   }
 
-  .about__content :global(.about__accent) {
-    color: var(--accent-text);
+  .photo__name {
+    background: var(--color-bone);
+    color: var(--color-ink-black);
+    font-size: var(--text-body);
   }
 
-  .about__bio {
+  .photo__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: var(--text-caption);
+  }
+
+  /* ---------- Perfil ---------- */
+  .profile__greeting {
+    font-size: var(--text-title);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  .profile__bio {
     display: grid;
-    gap: 1.1rem;
-    max-inline-size: 60ch;
+    gap: 0.85rem;
+    max-inline-size: 52ch;
+
+    p:last-child {
+      font-weight: 700;
+    }
+  }
+
+  /* ---------- Línea de tiempo ---------- */
+  .timeline {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .timeline__item {
+    display: grid;
+    justify-items: start;
+    gap: 0.3rem;
+  }
+
+  .timeline__period {
+    margin-block-end: 0.4rem;
+    gap: 0.35em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timeline__role {
     font-size: var(--text-lead);
-    line-height: 1.5;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .timeline__place {
     color: var(--ink-soft);
   }
 
-  .about__stats {
+  .timeline__list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: 1rem;
+    gap: 0.2rem;
+    margin-block-start: 0.5rem;
+    padding-inline-start: 1.1rem;
+    list-style: disc;
+
+    li::marker {
+      color: var(--color-bubblegum-pink);
+    }
   }
 
-  .about__stat {
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-    gap: 0.35rem;
-    padding: 1.25rem;
-    border: 2px solid var(--ink);
-    border-radius: 1rem;
+  .congresses {
+    display: grid;
+    gap: 0.75rem;
 
-    dd {
-      font-size: var(--text-display);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1;
-    }
-
-    dt {
-      font-size: var(--text-caption);
-      color: var(--ink-soft);
-    }
-
-    &:nth-child(1) {
-      background: var(--pop);
-      color: var(--on-pop);
-      border-color: var(--on-pop);
-      dt { color: inherit; }
+    li {
+      padding-inline-start: 1rem;
+      border-inline-start: 2px solid var(--color-dark-cyan);
+      line-height: 1.4;
     }
   }
 
   /* ---------- Herramientas ---------- */
-  .toolbox {
-    margin-block-start: clamp(4rem, 3rem + 4vw, 7rem);
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: 0.6rem 1rem;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 600;
+      line-height: 1.2;
+
+      &::before {
+        content: '';
+        flex-shrink: 0;
+        inline-size: 0.8rem;
+        aspect-ratio: 1;
+        border-radius: 0.2rem;
+        background: var(--swatch);
+      }
+    }
   }
 
-  .toolbox__title {
-    font-size: var(--text-title);
-  }
-
-  .toolbox__list {
+  /* ---------- Habilidades ---------- */
+  .skills {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-block-start: 1.5rem;
+    gap: 0.5rem;
   }
 
-  .toolbox__item {
-    padding: 0.55em 1.1em;
-    border: 2px solid var(--ink);
-    border-radius: 999px;
-    background: var(--paper);
+  /* ---------- Contacto ---------- */
+  /* Ficha ancha: título, datos en fila y CV a la derecha */
+  .card--contact {
+    @media (min-width: 48rem) {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
+    }
+  }
+
+  .contact-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem clamp(1.25rem, 3vw, 2.5rem);
     font-weight: 600;
-    rotate: var(--r, 0deg);
-    transition:
-      rotate 0.3s var(--ease-out-back),
-      background-color 0.2s,
-      color 0.2s;
 
-    &:nth-child(3n + 1) { --r: -2deg; }
-    &:nth-child(3n + 2) { --r: 1.5deg; }
-    &:nth-child(4n) {
-      background: var(--accent);
-      color: var(--on-accent);
-      border-color: var(--on-accent);
+    @media (max-width: 47.99rem) {
+      flex-direction: column;
     }
 
-    &:hover {
-      --r: 0deg;
-      background: var(--pop);
-      color: var(--on-pop);
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-inline-size: 0;
     }
+
+    svg {
+      flex-shrink: 0;
+      inline-size: 1.4rem;
+      block-size: 1.4rem;
+      padding: 0.2rem;
+      border-radius: 0.35rem;
+      background: var(--color-ink-black);
+      fill: none;
+      stroke: var(--color-sand);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .contact-card__cv {
+    justify-self: start;
   }
 </style>

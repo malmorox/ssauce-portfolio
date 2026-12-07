@@ -1,21 +1,20 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Hero from '@components/sections/Hero.astro';
+import Ribbons from '@components/sections/Ribbons.astro';
+import Statement from '@components/sections/Statement.astro';
 import About from '@components/sections/About.astro';
 import Services from '@components/sections/Services.astro';
 import FeaturedProjects from '@components/sections/FeaturedProjects.astro';
-import Experience from '@components/sections/Experience.astro';
 import Contact from '@components/sections/Contact.astro';
-import Marquee from '@components/ui/Marquee.astro';
-import profile from '@data/profile.json';
 ---
 
-<BaseLayout>
+<BaseLayout threads>
   <Hero />
-  <Marquee items={profile.disciplines} label="Disciplinas" />
+  <Ribbons />
+  <Statement />
   <About />
   <Services />
   <FeaturedProjects />
-  <Experience />
   <Contact />
 </BaseLayout>

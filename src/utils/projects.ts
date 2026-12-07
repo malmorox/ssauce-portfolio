@@ -3,11 +3,11 @@ import data from '@data/projects.json';
 export type Category = 'campaign' | 'branding' | 'social' | 'copy';
 
 export type PaletteColor =
-  | 'cerulean'
-  | 'light-green'
-  | 'deep-space-blue'
-  | 'wild-strawberry'
-  | 'lavender-blush';
+  | 'ink-black'
+  | 'bubblegum-pink'
+  | 'dark-cyan'
+  | 'bright-indigo'
+  | 'sunflower-gold';
 
 export interface Project {
   slug: string;

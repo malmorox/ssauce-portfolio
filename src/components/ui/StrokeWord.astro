@@ -1,0 +1,94 @@
+---
+/**
+ * Palabra gigante con trazos: algunas letras se alargan en una línea del
+ * MISMO grosor que su asta y bajan por toda la web (ver scripts/threads.ts).
+ *
+ * Hay dos palabras por página: la de salida (`role="start"`, en el hero) y la
+ * de llegada (`role="end"`, en contacto). Las dos usan el mismo tamaño
+ * (--stroke-size) para que el grosor de los trazos coincida en ambos extremos.
+ *
+ * - Salida: elige letras cuya asta acabe recta abajo (p, f, i, r…), no con
+ *   cola (t, l en Open Sauce). En letras con barriga abajo y asta a la
+ *   derecha (u, a, d) usa `stem: 'right'`: se mide el asta, no la barriga.
+ * - Llegada: letras cuya asta acabe recta arriba (H, b, l, k…).
+ * - El orden importa: el trazo n.º 1 (de izquierda a derecha) de la salida
+ *   llega a la letra n.º 1 de la llegada, y así sucesivamente. Usa el mismo
+ *   color en ambos extremos.
+ *
+ * `lsb` es el hueco entre el origen de la primera letra y su tinta, en em.
+ * Si cambias la palabra, mídelo en la consola del navegador:
+ *
+ *   const f = getComputedStyle(document.documentElement)
+ *     .getPropertyValue('--font-open-sauce').split(',')[0];
+ *   const c = document.createElement('canvas').getContext('2d');
+ *   c.font = `900 1000px ${f}`;
+ *   -c.measureText('portfolio').actualBoundingBoxLeft / 1000;
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+export type StrokeColor = 'bubblegum-pink' | 'dark-cyan' | 'bright-indigo' | 'sunflower-gold';
+
+interface Props extends HTMLAttributes<'span'> {
+  text: string;
+  role: 'start' | 'end';
+  strokes: { index: number; color: StrokeColor; stem?: 'right' }[];
+  lsb: number;
+  class?: string;
+}
+
+const { text, role, strokes, lsb, class: className, ...attrs } = Astro.props;
+
+// Las letras con trazo van en su propio <span>; el resto, en tramos de texto
+// continuos para no romper el kerning.
+const marked = new Map(strokes.map((s) => [s.index, s]));
+const parts: { text: string; stroke?: StrokeColor; stem?: 'right' }[] = [];
+[...text].forEach((char, i) => {
+  const stroke = marked.get(i);
+  const last = parts.at(-1);
+  if (stroke) parts.push({ text: char, stroke: stroke.color, stem: stroke.stem });
+  else if (last && !last.stroke) last.text += char;
+  else parts.push({ text: char });
+});
+---
+
+<span
+  class:list={['stroke-word', className]}
+  data-stroke-word={role}
+  style={`--sw-lsb: ${lsb}`}
+  aria-hidden="true"
+  {...attrs}
+>
+  {
+    parts.map((p) =>
+      p.stroke ? (
+        <span data-stroke={p.stroke} data-stem={p.stem} style={`color: var(--color-${p.stroke})`}>
+          {p.text}
+        </span>
+      ) : (
+        p.text
+      ),
+    )
+  }<span class="stroke-word__baseline"></span>
+</span>
+
+<style>
+  .stroke-word {
+    display: block;
+    inline-size: max-content;
+    font-size: var(--stroke-size);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 0.8;
+    white-space: nowrap;
+    /* La tinta de la primera letra cae justo en el borde del carril de trazos */
+    margin-inline-start: calc(var(--sw-lsb) * -1em - var(--lane-space, 0px));
+  }
+
+  /* Sonda de altura cero apoyada en la línea base: threads.ts mide aquí */
+  .stroke-word__baseline {
+    display: inline-block;
+    inline-size: 0;
+    block-size: 0;
+    vertical-align: baseline;
+  }
+</style>

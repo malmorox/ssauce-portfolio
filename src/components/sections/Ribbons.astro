@@ -1,0 +1,131 @@
+---
+/**
+ * Dos cintas cruzadas con lo que hace Sofía. Son decorativas (el mismo
+ * contenido está en el hero y en «Qué hago»), así que van ocultas al lector
+ * de pantalla. Los hilos las atraviesan por delante y por detrás según
+ * data-weave (un valor por carril, de izquierda a derecha): ver threads.ts.
+ */
+const gold = ['publicidad', 'branding', 'redacción', 'social media', 'campañas', 'ideas con hilo'];
+const pink = ['copys que se quedan', 'estrategia', 'contenido', 'eventos', 'audiovisual', 'madrid'];
+
+// Se repite lo justo para cubrir pantallas muy anchas mientras se desplaza
+const repeat = <T,>(items: T[], times = 3) => Array.from({ length: times }, () => items).flat();
+---
+
+<div class="ribbons" aria-hidden="true">
+  <div class="ribbon ribbon--gold" data-weave="over under over">
+    <p class="ribbon__track">
+      {
+        repeat(gold).map((item) => (
+          <span class="ribbon__item">
+            {item}
+            <svg class="ribbon__star" viewBox="0 0 24 24">
+              <path d="M12 0l2.6 8.4L23 6l-6.1 6L23 18l-8.4-2.4L12 24l-2.6-8.4L1 18l6.1-6L1 6l8.4 2.4z" />
+            </svg>
+          </span>
+        ))
+      }
+    </p>
+  </div>
+  <div class="ribbon ribbon--pink" data-weave="under over under">
+    <p class="ribbon__track">
+      {
+        repeat(pink).map((item) => (
+          <span class="ribbon__item">
+            {item}
+            <svg class="ribbon__star" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="7" />
+            </svg>
+          </span>
+        ))
+      }
+    </p>
+  </div>
+</div>
+
+<style>
+  .ribbons {
+    display: grid;
+    /* Sin esto, la columna mediría lo que la pista entera (miles de px) */
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+    /* Las cintas son más anchas que la pantalla: se recorta solo en
+       horizontal para no cortar el giro */
+    overflow-x: clip;
+    font-size: clamp(1.375rem, 0.9rem + 2.4vw, 3.25rem);
+  }
+
+  .ribbon {
+    grid-area: 1 / 1;
+    inline-size: 130%;
+    margin-inline-start: -15%;
+    padding-block: 0.45em 0.5em;
+    overflow: clip;
+    color: var(--color-ink-black);
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* Se cruzan en el centro; a la izquierda, donde bajan los hilos, se solapan */
+  .ribbon--gold {
+    background: var(--color-sunflower-gold);
+    rotate: -3.5deg;
+
+    /* En pantallas estrechas casi no se separan: se sube la dorada y el
+       cruce queda a la izquierda, sobre los hilos */
+    @media (max-width: 47.99rem) {
+      translate: 0 -1em;
+    }
+  }
+
+  .ribbon--pink {
+    background: var(--color-bubblegum-pink);
+    rotate: 2.5deg;
+  }
+
+  .ribbon__track {
+    display: flex;
+    inline-size: max-content;
+    /* identidad para la animación con scroll */
+    translate: 0 0;
+  }
+
+  .ribbon__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding-inline-end: 0.45em;
+  }
+
+  .ribbon__star {
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    fill: currentColor;
+  }
+
+  /* Las cintas corren en sentidos opuestos al hacer scroll */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: cover)) {
+      .ribbon__track {
+        animation: ribbon-slide linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+
+      .ribbon--pink .ribbon__track {
+        animation-direction: reverse;
+      }
+    }
+  }
+
+  @keyframes ribbon-slide {
+    from {
+      translate: -4% 0;
+    }
+    to {
+      translate: -24% 0;
+    }
+  }
+</style>

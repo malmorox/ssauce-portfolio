@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
-/* Orden: tokens → base → componentes → capas superiores y motion */
+/* Orden: tokens → base → componentes → trazos → capas superiores y motion */
 @import "./theme.css";
 @import "./base.css";
 @import "./components.css";
+@import "./threads.css";
 @import "./overlays.css";

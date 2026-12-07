@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import Lockup from '@components/ui/Lockup.astro';
-import SectionLabel from '@components/ui/SectionLabel.astro';
+import FitWord from '@components/ui/FitWord.astro';
 import ProjectCard from '@components/projects/ProjectCard.astro';
 import { CATEGORY_LABELS, categories, projects } from '@utils/projects';
 
@@ -22,15 +21,13 @@ const filterCss = categories
 >
   <section class="section projects-page" aria-labelledby="projects-title">
     <div class="wrap">
-      <SectionLabel number="04" label="Las campañas" />
+      <h1 id="projects-title" class="projects-page__title">
+        <span class="sr-only">Proyectos</span>
+        <FitWord text="Proyectos" k={4.6986} lsb={0.0469} aria-hidden="true" />
+      </h1>
 
-      <div class="projects-page__head">
-        <Lockup
-          as="h1"
-          id="projects-title"
-          lines={['Proyectos', { text: 'con historia', serif: true, class: 'projects-page__accent' }]}
-          base="clamp(2rem, 1.25rem + 3.5vw, 4.5rem)"
-        />
+      <div class="section-head projects-page__head">
+        <p class="section-head__index">{String(projects.length).padStart(2, '0')}</p>
         <p class="projects-page__intro">
           Cada proyecto empezó con un brief y una pregunta incómoda. Aquí están las respuestas.
         </p>
@@ -59,9 +56,149 @@ const filterCss = categories
 
         <ul class="projects-grid">
           {
-            projects.map((project) => (
+            projects.map((project, i) => (
               <li data-category={project.category}>
-                <ProjectCard project={project} headingLevel="h2" />
+                <ProjectCard project={project} index={i + 1} headingLevel="h2" />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .projects-page {
+    padding-block-start: clamp(1.5rem, 1rem + 3vw, 4rem);
+  }
+
+  .projects-page__title {
+    letter-spacing: normal;
+    line-height: 1;
+  }
+
+  /* Deja sitio al trazo descendente de la «y» */
+  .projects-page__head {
+    margin-block: clamp(3rem, 1rem + 5vw, 6rem) clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+
+  .projects-page__intro {
+    max-inline-size: 34ch;
+    font-size: var(--text-lead);
+    font-weight: 300;
+    line-height: 1.35;
+
+    @media (min-width: 52rem) {
+      grid-column: 2;
+    }
+  }
+
+  /* ---------- Filtros ---------- */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-end: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+
+  .filter {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0.45rem 1.1rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    &:hover {
+      background: var(--paper-2);
+    }
+
+    &:has(input:checked) {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 3px solid var(--accent-text);
+      outline-offset: 3px;
+    }
+
+    @media (forced-colors: active) {
+      &:has(input:checked) {
+        outline: 3px solid Highlight;
+      }
+    }
+  }
+
+  .filter__count {
+    margin-inline-start: 0.35rem;
+    font-size: var(--text-caption);
+    font-style: italic;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+  }
+
+  /* ---------- Rejilla ---------- */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    gap: clamp(2.5rem, 2rem + 2vw, 4rem) clamp(1.25rem, 0.5rem + 2.5vw, 3rem);
+
+    > li {
+      /* Entrada suave cuando un filtro vuelve a mostrar la tarjeta */
+      transition:
+        opacity 0.4s var(--ease-out-expo),
+        translate 0.4s var(--ease-out-expo),
+        display 0.4s;
+      transition-behavior: allow-discrete;
+
+      @starting-style {
+        opacity: 0;
+        @media (prefers-reduced-motion: no-preference) {
+          translate: 0 1rem;
+        }
+      }
+    }
+  }
+</style>
+
+        <fieldset class="filters">
+          <legend class="sr-only">Filtrar proyectos por disciplina</legend>
+          <label class="filter">
+            <input type="radio" name="filter" value="all" checked />
+            <span>Todos <span class="filter__count">{projects.length}</span></span>
+          </label>
+          {
+            categories.map((c) => (
+              <label class="filter">
+                <input type="radio" name="filter" value={c} />
+                <span>
+                  {CATEGORY_LABELS[c]} <span class="filter__count">{countFor(c)}</span>
+                </span>
+              </label>
+            ))
+          }
+        </fieldset>
+
+        <ul class="projects-grid">
+          {
+            projects.map((project, i) => (
+              <li data-category={project.category}>
+                <ProjectCard project={project} index={i + 1} headingLevel="h2" />
               </li>
             ))
           }
